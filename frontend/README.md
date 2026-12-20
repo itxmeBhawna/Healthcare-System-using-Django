@@ -3,6 +3,9 @@
 A minimal React, TypeScript, and Vite frontend for manually exercising the
 Healthcare API.
 
+See the [root README](../README.md) for the full endpoint list, error envelope,
+setup commands, and soft-versus-strict RBAC design.
+
 ## Requirements
 
 - Node.js 20.19+ (or 22.12+)
@@ -35,11 +38,14 @@ npm run preview
   retried. Sign out clears the local tokens. The backend does not currently
   revoke refresh tokens on logout.
 - **Patients:** create, list your own records, edit with `PUT`, and delete.
-- **Doctors:** create, list, edit with `PUT`, and delete. The API reports
-  permission errors for records you cannot modify.
+  Patient access remains scoped to the creator, including for admins.
+- **Doctors:** all authenticated users can read the shared directory. By
+  default, creators manage their own doctor records and staff can manage
+  unowned records. Set `RBAC_STRICT_DOCTORS=True` to require an admin role for
+  doctor writes.
 - **Care teams:** assign doctors to your patients, list assignments, view a
-  patient's doctors, and unmap an assignment. A duplicate assignment is shown
-  as a `409` conflict.
+  patient's doctors, and unmap an assignment. Mapping access is scoped to
+  patient ownership; a duplicate assignment is shown as a `409` conflict.
 
 API validation and authorization errors are shown with their status, message,
 and response details.
