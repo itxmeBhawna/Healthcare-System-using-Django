@@ -1,0 +1,3 @@
+"""Mappings URL configuration."""
+
+urlpatterns = []

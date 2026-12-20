@@ -1,0 +1,3 @@
+"""Patients URL configuration."""
+
+urlpatterns = []

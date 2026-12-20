@@ -1,0 +1,1 @@
+"""Mappings data models."""
