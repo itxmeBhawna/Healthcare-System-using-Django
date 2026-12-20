@@ -25,6 +25,10 @@ def api_exception_handler(exc, context):
         code = 'not_found'
         message = str(detail or 'The requested resource was not found.')
         details = None
+    elif response.status_code == status.HTTP_409_CONFLICT:
+        code = 'conflict'
+        message = str(detail or 'The request conflicts with an existing resource.')
+        details = None
     else:
         code = 'request_error'
         message = str(detail or 'The request could not be completed.')
