@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from .models import Doctor
@@ -117,3 +118,50 @@ class DoctorAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.data['error']['code'], 'not_found')
+
+    @override_settings(RBAC_STRICT_DOCTORS=False)
+    def test_owner_can_manage_doctor_when_strict_rbac_is_disabled(self):
+        self.client.force_authenticate(self.owner)
+
+        response = self.client.put(
+            f'/api/doctors/{self.doctor.pk}/',
+            self.doctor_payload(name='Updated by regular owner'),
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['name'], 'Updated by regular owner')
+
+    @override_settings(RBAC_STRICT_DOCTORS=True)
+    def test_strict_rbac_requires_admin_for_doctor_writes(self):
+        self.client.force_authenticate(self.owner)
+        detail_url = f'/api/doctors/{self.doctor.pk}/'
+
+        denied_update = self.client.put(
+            detail_url,
+            self.doctor_payload(),
+            format='json',
+        )
+        denied_create = self.client.post(
+            '/api/doctors/',
+            self.doctor_payload(license_number='LIC-STRICT'),
+            format='json',
+        )
+        self.assertEqual(denied_update.status_code, 403)
+        self.assertEqual(denied_create.status_code, 403)
+
+        admin = get_user_model().objects.create_superuser(
+            email='strict-admin@example.com',
+            password='test-password',
+            name='Strict Admin',
+        )
+        self.client.force_authenticate(admin)
+        allowed_update = self.client.put(
+            detail_url,
+            self.doctor_payload(name='Updated by admin'),
+            format='json',
+        )
+        allowed_delete = self.client.delete(detail_url)
+
+        self.assertEqual(allowed_update.status_code, 200)
+        self.assertEqual(allowed_delete.status_code, 204)

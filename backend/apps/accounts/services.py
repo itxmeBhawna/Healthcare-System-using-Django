@@ -13,6 +13,7 @@ def register_user(name, email, password):
         email=email,
         password=password,
         name=name.strip(),
+        role=get_user_model().Role.USER,
     )
 
 

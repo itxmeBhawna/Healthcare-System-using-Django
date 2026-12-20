@@ -123,6 +123,11 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
+RBAC_STRICT_DOCTORS = os.getenv(
+    'RBAC_STRICT_DOCTORS',
+    'False',
+).lower() in {'1', 'true', 'yes', 'on'}
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

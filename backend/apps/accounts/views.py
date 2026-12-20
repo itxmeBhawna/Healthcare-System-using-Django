@@ -5,7 +5,11 @@ from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import LoginSerializer, RegisterSerializer
+from .serializers import (
+    AuthenticatedUserSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+)
 
 
 class RegisterView(CreateAPIView):
@@ -19,11 +23,13 @@ class LoginView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        refresh = RefreshToken.for_user(serializer.validated_data['user'])
+        user = serializer.validated_data['user']
+        refresh = RefreshToken.for_user(user)
         return Response(
             {
                 'access': str(refresh.access_token),
                 'refresh': str(refresh),
+                'user': AuthenticatedUserSerializer(user).data,
             },
             status=status.HTTP_200_OK,
         )
